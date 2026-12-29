@@ -27,8 +27,8 @@
 
 <header class="ef-top">
   <a href="https://www.efprp.org/" aria-label="EFPRP website">
-    <img class="ef-logo ef-light-only" src="media/efprp-logo-black.webp" width="900" height="259" alt="EFPRP">
-    <img class="ef-logo ef-dark-only" src="media/efprp-logo-white.webp" width="660" height="200" alt="EFPRP">
+    <img class="ef-logo ef-light-only" src="efprp-logo-black.webp" width="900" height="259" alt="EFPRP">
+    <img class="ef-logo ef-dark-only" src="efprp-logo-white.webp" width="660" height="200" alt="EFPRP">
   </a>
   <button type="button" class="ef-btn ef-btn-icon" data-theme-toggle aria-label="Change theme"></button>
 </header>
@@ -60,7 +60,7 @@
       <p>Check the number for typing errors. If it still does not exist, <a href="https://report.isia.efprp.org/" target="_blank" rel="noopener">send a report</a> with the number, the place and any evidence, such as a photo or a recording. The Internal Support &amp; Internal Affairs Department (IS&amp;IA) investigates in confidence, with law enforcement if needed.</p>
     </details>
   </div>
-  <figure class="ef-photo"><img src="media/bryggen.webp" alt="Bryggen Wharf, Bergen, Norway"><figcaption>Bryggen Wharf, Bergen, Norway</figcaption></figure>
+  <figure class="ef-photo"><img src="bryggen.webp" alt="Bryggen Wharf, Bergen, Norway"><figcaption>Bryggen Wharf, Bergen, Norway</figcaption></figure>
 </main>
 
 <footer class="ef-foot">
@@ -124,10 +124,10 @@
   // === BARCODE: read on this device, with a library that loads only when needed ===
   let library;
   const loadLibrary = () => (library ??= new Promise((resolve, reject) => {
-    const script = Object.assign(document.createElement("script"), { src: "barcode/zxing-reader.js", onload: resolve });
+    const script = Object.assign(document.createElement("script"), { src: "zxing-reader.js", onload: resolve });
     script.onerror = () => { library = null; script.remove(); reject(new Error("The barcode reader could not be loaded")); };
     document.head.append(script);
-  }).then(() => ZXingWASM.prepareZXingModule({ overrides: { locateFile: () => "barcode/zxing_reader.wasm" } })));
+  }).then(() => ZXingWASM.prepareZXingModule({ overrides: { locateFile: () => "zxing_reader.wasm" } })));
 
   async function readNumber(file) {
     await loadLibrary();
