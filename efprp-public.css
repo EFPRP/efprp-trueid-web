@@ -1,0 +1,63 @@
+/* EFPRP public pages: a bar at the top, the content beside a photograph, and the footer.
+   Load it after efprp-design.css. Keep this file identical in every public EFPRP page.
+   Everything fits a computer screen; a page scrolls only when its content is longer. */
+.ef-public { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; padding: 0 clamp(16px, 3.5vw, 72px); }
+.ef-public .ef-top { width: 100%; max-width: none; margin: 0; padding: 12px 0; }
+.ef-public main { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(24px, 3.5vw, 72px); align-items: center; }
+.ef-content { min-width: 0; }
+.ef-content h1 { margin: 0 0 12px; font-size: 30px; font-weight: 700; line-height: 1.15; letter-spacing: -0.015em; text-wrap: balance; }
+.ef-content h1:focus { outline: none; }
+.ef-content p { margin: 0; }
+.ef-content .ef-lead > h1 { margin-bottom: 18px; font-size: clamp(34px, 3.4vw, 52px); line-height: 1.1; letter-spacing: -0.02em; }
+.ef-content .ef-lead > p { margin-bottom: 14px; font-size: 17px; line-height: 1.55; }
+.ef-content .ef-lead > .ef-actions { margin-top: 26px; }
+.ef-content .ef-form { gap: 12px; }
+.ef-content .ef-card { padding: 18px 20px; }
+.ef-content form > .ef-actions { margin-top: 14px; }
+.ef-content .ef-form > .ef-actions { margin-top: 0; }
+.ef-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); gap: 14px; }
+.ef-link { padding: 0; border: 0; background: none; color: var(--ef-accent-text); font-size: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.ef-content details summary { padding: 6px 0; color: var(--ef-accent-text); font-weight: 500; cursor: pointer; }
+.ef-content details p { margin: 6px 0 8px; }
+
+.ef-photo { position: sticky; top: 16px; align-self: stretch; min-height: 320px; max-height: calc(100vh - 32px); margin: 0; border-radius: var(--ef-radius); overflow: hidden; background: var(--ef-line); }
+.ef-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.ef-photo figcaption { position: absolute; inset: auto 0 0; padding: 56px 20px 16px; background: linear-gradient(transparent, rgba(0, 0, 0, 0.72)); color: #ffffff; font-size: 13px; text-align: right; }
+
+/* A box to choose or drop a file */
+.ef-drop { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 28px 20px; border: 1px dashed var(--ef-control); border-radius: var(--ef-radius-control); text-align: center; overflow-wrap: anywhere; cursor: pointer; }
+.ef-drop:hover, .ef-drop.over { border-color: var(--ef-mark); background: var(--ef-accent-soft); }
+.ef-drop:has(:focus-visible) { outline: 3px solid var(--ef-mark); outline-offset: 2px; }
+.ef-drop input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.ef-drop svg { width: 28px; height: 28px; color: var(--ef-accent-text); }
+
+/* The result of a check: good, warn or bad. With has-result on <body>, the introduction makes room for it. */
+.has-result .ef-lead > p { display: none; }
+.has-result .ef-lead > h1 { margin-bottom: 14px; font-size: 32px; }
+.ef-result { display: flex; gap: 16px; margin-top: 16px; padding: 18px 20px; border-radius: var(--ef-radius-control); background: var(--ef-ground); }
+.ef-result.good { background: var(--ef-accent-soft); }
+.ef-result.warn { background: var(--ef-warn-soft); }
+.ef-result.bad { background: var(--ef-bad-soft); }
+.ef-result > div { flex: 1; min-width: 0; }
+.ef-result h2 { margin: 0; font-size: 20px; line-height: 1.25; }
+.ef-result p { margin-top: 6px; }
+.ef-result .mark svg { display: block; width: 28px; height: 28px; }
+.good .mark { color: var(--ef-accent-text); }
+.warn .mark { color: var(--ef-warn); }
+.bad .mark { color: var(--ef-bad); }
+.ef-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr)); gap: 10px 20px; margin: 12px 0 0; }
+.ef-facts:empty { display: none; }
+.ef-facts dt { font-size: 14px; }
+.ef-facts dd { margin: 2px 0 0; font-weight: 500; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+.ef-public .ef-foot { width: 100%; max-width: none; margin: 14px 0 0; padding: 10px 0 12px; font-size: 13px; line-height: 1.5; }
+.ef-public .ef-foot p { margin: 0 0 3px; }
+.ef-foot span { white-space: nowrap; }
+.ef-foot-links { display: flex; flex-wrap: wrap; gap: 4px 20px; }
+
+@media (max-width: 900px) {
+  .ef-public main { grid-template-columns: minmax(0, 1fr); align-items: start; }
+  .ef-photo { position: relative; top: 0; min-height: 200px; }
+  .ef-content h1 { font-size: 27px; }
+}
+@media print { .ef-photo { display: none; } .ef-public main { display: block; } }

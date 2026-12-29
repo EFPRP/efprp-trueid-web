@@ -1,0 +1,202 @@
+/* EFPRP shared design. Keep this file identical in every EFPRP app.
+   Rules for each app go in the app's own page, never here.
+   Themes follow the device. efprp-theme.js remembers a choice made with the theme button. */
+
+@import url("https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap");
+
+:root {
+  color-scheme: light;
+  --ef-accent: #11804b;        /* fills behind white text */
+  --ef-accent-hover: #0d6b3e;
+  --ef-accent-text: #0a5632;   /* green words and links */
+  --ef-accent-soft: #e2f3e9;   /* selected and hovered */
+  --ef-mark: #11804b;          /* charts, dots, focus ring */
+  --ef-mark-2: #9be5b6;
+  --ef-ground: #f2f5f3;
+  --ef-card: #ffffff;
+  --ef-field: #ffffff;
+  --ef-text: #16201b;
+  --ef-muted: #58605b;
+  --ef-line: #d5ddd9;
+  --ef-control: #7d8781;
+  --ef-bad: #b3261e;
+  --ef-bad-soft: #fbe9e7;
+  --ef-warn: #7a4d00;
+  --ef-warn-soft: #fdf1d8;
+  --ef-shade: rgba(22, 32, 27, 0.45);
+  --ef-shadow: 0 12px 32px rgba(22, 32, 27, 0.18);
+  --ef-radius: 20px;
+  --ef-radius-control: 12px;
+  --ef-font: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+/* Prints and PDFs always use the light colours above */
+@media screen {
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --ef-accent-hover: #0d6b3e;
+    --ef-accent-text: #7fdba5;
+    --ef-accent-soft: #1b3427;
+    --ef-mark: #2fa468;
+    --ef-mark-2: #c4f6d5;
+    --ef-ground: #0b100d;
+    --ef-card: #151c18;
+    --ef-field: #0f1512;
+    --ef-text: #eaf1ec;
+    --ef-muted: #a3aea7;
+    --ef-line: #2b3630;
+    --ef-control: #75817a;
+    --ef-bad: #ff9b92;
+    --ef-bad-soft: #3a1d1b;
+    --ef-warn: #f3c56b;
+    --ef-warn-soft: #362a12;
+    --ef-shade: rgba(0, 0, 0, 0.65);
+    --ef-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+  }
+}
+
+/* Logos: one for each theme */
+:root:not([data-theme="dark"]) .ef-dark-only,
+:root[data-theme="dark"] .ef-light-only { display: none !important; }
+
+/* Base */
+.ef-body *, .ef-body *::before { box-sizing: border-box; }
+.ef-body { margin: 0; background: var(--ef-ground); color: var(--ef-text); font: 400 15px/1.45 var(--ef-font); -webkit-font-smoothing: antialiased; }
+.ef-body :is(button, input, select, textarea) { font-family: inherit; }
+.ef-body :focus-visible { outline: 3px solid var(--ef-mark); outline-offset: 2px; }
+.ef-body a { color: var(--ef-accent-text); text-underline-offset: 3px; }
+[hidden] { display: none !important; }
+
+/* Page frame: menu on the left, content on the right */
+.ef-app { display: grid; grid-template-columns: 252px minmax(0, 1fr); min-height: 100vh; }
+.ef-side { position: sticky; top: 0; height: 100vh; overflow-y: auto; display: flex; flex-direction: column; gap: 24px; padding: 24px 16px; border-right: 1px solid var(--ef-line); }
+.ef-logo { display: block; width: 172px; height: auto; margin: 0 8px; }
+.ef-nav { display: flex; flex-direction: column; gap: 4px; }
+.ef-nav-item { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 10px 12px; border: 0; border-radius: var(--ef-radius-control); background: transparent; color: var(--ef-text); font-size: 15px; font-weight: 500; line-height: 1.3; text-align: left; text-decoration: none; cursor: pointer; }
+.ef-app a.ef-nav-item { color: var(--ef-text); }
+.ef-nav-item svg { width: 20px; height: 20px; flex: none; }
+.ef-nav-item:hover { background: var(--ef-accent-soft); }
+.ef-nav-item.active, .ef-nav-item.active:hover, .ef-app a.ef-nav-item.active { background: var(--ef-accent); color: #ffffff; font-weight: 700; }
+.ef-side-foot { margin-top: auto; padding: 16px 8px 0; border-top: 1px solid var(--ef-line); font-size: 14px; overflow-wrap: anywhere; }
+.ef-main { min-width: 0; padding: 28px 32px 40px; }
+.ef-head { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 20px; }
+.ef-head h1 { flex: 1 1 260px; margin: 0; font-size: 32px; font-weight: 700; line-height: 1.15; letter-spacing: -0.015em; }
+
+/* Cards */
+.ef-card { padding: 20px; border-radius: var(--ef-radius); background: var(--ef-card); }
+.ef-card + .ef-card, .ef-grid + .ef-card, .ef-split + .ef-card, .ef-grid + .ef-split { margin-top: 16px; }
+.ef-card h2, .ef-dialog h2 { margin: 0; font-size: 20px; font-weight: 700; line-height: 1.25; }
+.ef-card-head { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 12px; }
+.ef-card-head h2 { flex: 1 1 160px; }
+.ef-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(190px, 100%), 1fr)); gap: 16px; }
+.ef-grid > * { margin: 0 !important; min-width: 0; }
+.ef-split { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 16px; }
+.ef-split > * { margin: 0 !important; min-width: 0; }
+.ef-wide { flex: 3 1 420px; }
+.ef-narrow { flex: 1 1 260px; }
+.ef-stat-name { color: var(--ef-muted); }
+.ef-stat-value { margin-top: 20px; font-size: 34px; line-height: 1.1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.ef-card.ef-key { background: var(--ef-accent); color: #ffffff; } /* one per page: the figure that matters most */
+.ef-key .ef-stat-name { color: #ffffff; }
+
+/* Buttons. One primary button per form or header. */
+.ef-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 10px 18px; border: 1px solid var(--ef-line); border-radius: var(--ef-radius-control); background: transparent; color: var(--ef-text); font-size: 15px; font-weight: 500; line-height: 1.2; text-decoration: none; cursor: pointer; }
+.ef-btn:hover:not(:disabled) { background: var(--ef-accent-soft); }
+.ef-btn:disabled { opacity: 0.55; cursor: default; }
+.ef-btn-primary, .ef-body a.ef-btn-primary { border-color: transparent; background: var(--ef-accent); color: #ffffff; font-weight: 700; }
+.ef-btn-primary:hover:not(:disabled) { background: var(--ef-accent-hover); }
+.ef-btn-danger { color: var(--ef-bad); }
+.ef-btn-danger:hover:not(:disabled) { background: var(--ef-bad-soft); }
+.ef-btn-quiet { border-color: transparent; padding-inline: 10px; margin-left: -10px; color: var(--ef-muted); }
+.ef-btn-icon { width: 44px; padding: 0; background: var(--ef-card); }
+.ef-btn-icon svg, .ef-btn svg { width: 20px; height: 20px; flex: none; }
+
+/* Forms: a label above every field, help under it */
+.ef-form { display: flex; flex-direction: column; gap: 20px; }
+.ef-field { display: flex; flex-direction: column; gap: 6px; }
+.ef-field label { font-weight: 500; }
+.ef-help { color: var(--ef-muted); font-size: 14px; }
+.ef-input { width: 100%; min-height: 44px; padding: 10px 14px; border: 1px solid var(--ef-control); border-radius: var(--ef-radius-control); background: var(--ef-field); color: var(--ef-text); font-size: 15px; line-height: 1.45; }
+.ef-input::placeholder { color: var(--ef-muted); opacity: 1; }
+textarea.ef-input { min-height: 132px; resize: vertical; }
+.ef-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+
+/* Choice between two or three views */
+.ef-seg { display: flex; overflow: hidden; border: 1px solid var(--ef-line); border-radius: var(--ef-radius-control); }
+.ef-seg button { min-height: 44px; padding: 0 16px; border: 0; background: transparent; color: var(--ef-text); font-size: 14px; cursor: pointer; }
+.ef-seg button + button { border-left: 1px solid var(--ef-line); }
+.ef-seg button[aria-pressed="true"] { background: var(--ef-accent-soft); color: var(--ef-accent-text); font-weight: 700; }
+.ef-seg button:focus-visible { outline-offset: -3px; }
+
+/* Tables. Statuses are plain words, never badges. */
+.ef-table-box { overflow-x: auto; }
+.ef-table { width: 100%; border-collapse: separate; border-spacing: 0; }
+.ef-table th { padding: 10px 12px; border-bottom: 1px solid var(--ef-line); color: var(--ef-muted); font-size: 13px; font-weight: 500; text-align: left; white-space: nowrap; }
+.ef-table td { padding: 13px 12px; border-bottom: 1px solid var(--ef-line); vertical-align: middle; }
+.ef-table tbody tr:last-child td { border-bottom: 0; }
+.ef-table .ef-num { text-align: right; font-variant-numeric: tabular-nums; }
+.ef-table .ef-empty { padding: 32px 12px; color: var(--ef-muted); text-align: center; }
+.ef-bad { color: var(--ef-bad); font-weight: 500; }
+.ef-muted { color: var(--ef-muted); }
+
+/* Checkboxes and short notices */
+.ef-check { display: flex; align-items: flex-start; gap: 12px; padding: 8px 0; cursor: pointer; }
+.ef-check input { width: 20px; height: 20px; flex: none; margin: 1px 0 0; accent-color: var(--ef-accent); }
+.ef-toast { position: fixed; right: 20px; bottom: 20px; z-index: 50; max-width: min(380px, calc(100vw - 40px)); padding: 14px 18px; border: 1px solid var(--ef-line); border-radius: var(--ef-radius-control); background: var(--ef-card); color: var(--ef-text); box-shadow: var(--ef-shadow); }
+
+/* Connection state: a dot always comes with words */
+.ef-state { display: flex; align-items: center; gap: 8px; margin: 4px 0 0; color: var(--ef-muted); }
+.ef-dot { width: 9px; height: 9px; flex: none; border-radius: 50%; background: var(--ef-control); }
+.ef-dot.online { background: var(--ef-mark); }
+.ef-dot.offline { background: var(--ef-bad); }
+
+/* Choice between two to four answers, on radio buttons */
+.ef-options { display: flex; flex-wrap: wrap; gap: 10px; margin: 0; padding: 0; border: 0; min-width: 0; }
+.ef-options legend { margin-bottom: 8px; padding: 0; font-weight: 500; }
+.ef-options label { flex: 1 1 140px; display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 10px 14px; border: 1px solid var(--ef-control); border-radius: var(--ef-radius-control); cursor: pointer; }
+.ef-options label:hover { background: var(--ef-accent-soft); }
+.ef-options label:has(:checked) { border-color: var(--ef-mark); background: var(--ef-accent-soft); color: var(--ef-accent-text); font-weight: 700; }
+.ef-options label:has(:focus-visible) { outline: 3px solid var(--ef-mark); outline-offset: 2px; }
+.ef-options input { width: 20px; height: 20px; flex: none; margin: 0; accent-color: var(--ef-accent); }
+.ef-options input:focus-visible { outline: none; }
+
+/* Public pages: a bar at the top, then one column */
+.ef-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; max-width: 1200px; margin: 0 auto; padding: 20px 32px; }
+.ef-top .ef-logo { margin: 0; }
+.ef-page { width: 100%; max-width: 760px; margin: 0 auto; padding: 12px 16px 40px; }
+.ef-page h1 { margin: 0 0 8px; font-size: 32px; font-weight: 700; line-height: 1.15; letter-spacing: -0.015em; }
+.ef-foot { max-width: 760px; margin: 0 auto; padding: 24px 16px 40px; border-top: 1px solid var(--ef-line); color: var(--ef-muted); font-size: 14px; }
+.ef-foot p { margin: 0 0 12px; }
+
+/* Dialogs: use the native <dialog> element */
+.ef-dialog { width: min(460px, calc(100vw - 32px)); max-height: calc(100vh - 32px); overflow: auto; padding: 24px; border: 1px solid var(--ef-line); border-radius: var(--ef-radius); background: var(--ef-card); color: var(--ef-text); box-shadow: var(--ef-shadow); font: 400 15px/1.45 var(--ef-font); }
+.ef-dialog::backdrop { background: var(--ef-shade); }
+.ef-dialog .ef-actions { margin-top: 24px; justify-content: flex-end; }
+
+/* The shared sign-in page, in the dark theme */
+:root[data-theme="dark"] .efprp-login { background: var(--ef-ground); color: var(--ef-text); }
+:root[data-theme="dark"] .efprp-login .efprp-login-title { color: var(--ef-text); }
+:root[data-theme="dark"] .efprp-login :is(.efprp-login-text, .efprp-login-help) { color: var(--ef-muted); }
+:root[data-theme="dark"] .efprp-login .efprp-login-help a { color: var(--ef-accent-text); }
+:root[data-theme="dark"] .efprp-login #googleSignInError { color: var(--ef-bad); }
+:root[data-theme="dark"] .efprp-login .efprp-login-about summary { background: var(--ef-ground); color: var(--ef-muted); }
+:root[data-theme="dark"] .efprp-login .efprp-login-about summary:hover { background: var(--ef-card); }
+:root[data-theme="dark"] .efprp-login .efprp-login-about p { border-color: var(--ef-line); background: var(--ef-card); color: var(--ef-text); }
+
+@media (max-width: 900px) {
+  .ef-app { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
+  .ef-side { position: static; height: auto; gap: 16px; padding: 16px; border-right: 0; border-bottom: 1px solid var(--ef-line); }
+  .ef-nav { flex-direction: row; margin: 0 -16px; padding: 4px 16px; overflow-x: auto; }
+  .ef-nav-item { flex: none; }
+  .ef-side-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0; padding: 0; border: 0; }
+  .ef-main { padding: 20px 16px 32px; }
+  .ef-head { gap: 12px 0; }
+  .ef-head h1 { flex: 1 1 calc(100% - 56px); max-width: calc(100% - 56px); font-size: 27px; }
+  .ef-head > button { order: 2; margin-right: 8px; }
+  .ef-head > [data-theme-toggle] { order: 1; margin: 0 0 0 auto; }
+  .ef-grid { grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); gap: 12px; }
+  .ef-stat-value { margin-top: 12px; font-size: 28px; }
+  .ef-top { padding: 16px; }
+  .ef-page h1 { font-size: 27px; }
+}
+@media print { .ef-side, .ef-head button { display: none; } .ef-app { display: block; } }

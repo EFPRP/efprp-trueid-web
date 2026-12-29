@@ -1,643 +1,174 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="icon" type="image/png" href="FAVICON_EFPRP.png">
-    <title>EFPRP | TrueID Verification Portal</title>
-    
-    <meta name="description" content="This ID Verification flow is used to verify the ID of an EFPRP PBO. We implemented this service to allow everyone to authenticate our volunteers or PBOs to prevent fraud, identity theft or impersonation.">
-    <meta name="robots" content="index, follow">
-
-    <script src="https://unpkg.com/html5-qrcode"></script>
-    <style>
-        :root {
-            --header-bg: #11804B;
-            --gold-accent: #ffd000;
-            --efprp-green: #006837;
-            --efprp-green-dark: #004d29;
-            --efprp-red: #b91c1c;
-            --bg-light: #f5f7f6;
-            --footer-bg: #e6ece8;
-            --border-color: #dce3df;
-            --text-main: #222222;
-            --text-muted: #555555;
-        }
-
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
-
-        body {
-            font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
-            background-color: var(--bg-light);
-            color: var(--text-main);
-            display: flex;
-            flex-direction: column;
-            min-height: 100vh;
-        }
-
-        /* Top Header */
-        header {
-            background-color: var(--header-bg);
-            border-bottom: 3px solid var(--gold-accent);
-            padding: 14px 10%;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            flex-wrap: wrap;
-            gap: 15px;
-        }
-
-        .brand-container {
-            display: flex;
-            align-items: center;
-            gap: 20px;
-        }
-
-        .brand-container img {
-            height: 42px;
-            width: auto;
-        }
-
-        .portal-title {
-            color: #ffffff;
-            font-size: 16px;
-            font-weight: 400;
-            border-left: 1px solid #444;
-            padding-left: 20px;
-        }
-
-        .header-buttons {
-            display: flex;
-            gap: 12px;
-        }
-
-        .btn-header {
-            padding: 8px 16px;
-            border: 1px solid rgba(255, 255, 255, 0.3);
-            background: transparent;
-            color: #ffffff;
-            border-radius: 4px;
-            text-decoration: none;
-            font-size: 13px;
-            font-weight: 500;
-            transition: all 0.2s ease;
-        }
-
-        .btn-header:hover {
-            border-color: #ffffff;
-            background-color: rgba(255, 255, 255, 0.1);
-        }
-
-        /* Main Content Container */
-        main {
-            flex: 1;
-            padding: 45px 10%;
-            max-width: 1000px;
-            width: 100%;
-            margin: 0 auto;
-        }
-
-        h1 {
-            font-size: 30px;
-            font-weight: 300;
-            color: var(--efprp-green-dark);
-            margin-bottom: 12px;
-            text-align: center;
-        }
-
-        .subtitle {
-            font-size: 15px;
-            color: var(--text-muted);
-            max-width: 750px;
-            line-height: 1.5;
-            margin: 0 auto 35px auto;
-            text-align: center;
-        }
-
-        /* Info Section (FAQ) */
-        .info-section {
-            max-width: 750px;
-            margin: 0 auto 40px auto;
-        }
-        
-        details {
-            border-bottom: 1px solid var(--border-color);
-        }
-        
-        summary {
-            padding: 15px 0;
-            font-size: 15px;
-            font-weight: 600;
-            cursor: pointer;
-            list-style: none;
-            outline: none;
-            color: var(--efprp-green-dark);
-        }
-        
-        summary::-webkit-details-marker { display: none; }
-        
-        .details-content {
-            padding-bottom: 20px;
-            font-size: 14px;
-            color: var(--text-muted);
-            line-height: 1.6;
-        }
-        
-        .details-content p {
-            margin-bottom: 10px;
-        }
-        
-        .details-content a {
-            color: var(--efprp-green);
-            text-decoration: underline;
-        }
-
-        /* Verification Workstation Box */
-        .workstation {
-            background: #ffffff;
-            border: 1px solid var(--border-color);
-            padding: 35px;
-            border-radius: 4px;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.03);
-            max-width: 600px;
-            margin: 0 auto;
-        }
-
-        .drop-area {
-            border: 2px dashed #b5c4bc;
-            background-color: #fafcfb;
-            padding: 40px 20px;
-            text-align: center;
-            border-radius: 4px;
-            cursor: pointer;
-            transition: all 0.2s ease;
-        }
-
-        .drop-area:hover {
-            border-color: var(--efprp-green);
-            background-color: #f1f7f4;
-        }
-
-        .drop-area p {
-            font-size: 15px;
-            color: var(--text-muted);
-        }
-
-        .drop-area strong {
-            color: var(--efprp-green);
-        }
-
-        .divider {
-            display: flex;
-            align-items: center;
-            margin: 25px 0;
-            color: var(--text-muted);
-            font-size: 12px;
-            text-transform: uppercase;
-        }
-
-        .divider::before, .divider::after {
-            content: '';
-            flex: 1;
-            border-bottom: 1px solid var(--border-color);
-        }
-
-        .divider:not(:empty)::before { margin-right: 1em; }
-        .divider:not(:empty)::after { margin-left: 1em; }
-
-        input[type="text"] {
-            width: 100%;
-            padding: 14px;
-            background-color: #fafcfb;
-            border: 1px solid var(--border-color);
-            color: var(--text-main);
-            border-radius: 4px;
-            font-size: 15px;
-            text-align: center;
-            margin-bottom: 15px;
-            box-sizing: border-box;
-        }
-
-        input[type="text"]:focus {
-            outline: none;
-            border-color: var(--efprp-green);
-        }
-
-        .btn-submit {
-            width: 100%;
-            padding: 14px;
-            background-color: var(--efprp-green);
-            color: #ffffff;
-            border: none;
-            border-radius: 4px;
-            font-size: 15px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: background-color 0.2s;
-        }
-
-        .btn-submit:hover {
-            background-color: var(--efprp-green-dark);
-        }
-        
-        .btn-submit:disabled {
-            background-color: #b5c4bc;
-            cursor: not-allowed;
-        }
-
-        /* Results & System Messages */
-        .system-msg {
-            margin-top: 20px;
-            padding: 15px;
-            border-radius: 4px;
-            font-size: 14px;
-            display: none;
-        }
-        
-        .msg-success {
-            background-color: #edf7ed;
-            border: 1px solid #c8e6c9;
-            color: #1e4620;
-        }
-        
-        .msg-error {
-            background-color: #fdecea;
-            border: 1px solid #f5c6cb;
-            color: #5c1d24;
-        }
-
-        #result-panel {
-            display: none;
-            margin-top: 20px;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-        }
-        
-        .digital-id {
-            background: #fafcfb;
-            border: 1px solid var(--border-color);
-            border-radius: 4px;
-            padding: 20px;
-            display: flex;
-            align-items: center;
-            text-align: left;
-        }
-        
-        .digital-id.terminated-bg {
-            background-color: #fdecea;
-            border-color: #f5c6cb;
-        }
-
-        .id-photo {
-            width: 80px;
-            height: 80px;
-            border-radius: 50%;
-            border: 2px solid var(--efprp-green);
-            margin-right: 20px;
-            object-fit: cover;
-        }
-        
-        .terminated-bg .id-photo {
-            border-color: #5c1d24;
-        }
-
-        .id-data p {
-            margin: 0 0 4px 0;
-            font-size: 12px;
-            color: var(--text-muted);
-            text-transform: uppercase;
-        }
-        
-        .id-data strong {
-            color: var(--text-main);
-            font-size: 15px;
-            display: block;
-            font-weight: 600;
-            text-transform: none;
-        }
-        
-        .status-pill {
-            display: inline-block;
-            padding: 4px 12px;
-            border-radius: 20px;
-            font-size: 11px;
-            font-weight: 700;
-            margin-top: 8px;
-            text-transform: uppercase;
-        }
-        
-        .status-active { background-color: var(--efprp-green); color: #fff; }
-        .status-terminated { background-color: #5c1d24; color: #fff; }
-
-        .clearance-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 10px;
-            margin-top: 15px;
-        }
-        
-        .clearance-box {
-            background-color: #ffffff;
-            border: 1px solid var(--border-color);
-            border-radius: 4px;
-            padding: 12px 5px;
-            text-align: center;
-        }
-        
-        .clearance-label {
-            display: block;
-            color: var(--text-muted);
-            font-size: 11px;
-            text-transform: uppercase;
-            margin-bottom: 4px;
-        }
-        
-        .clearance-value {
-            font-weight: 600;
-            font-size: 13px;
-        }
-
-        /* Institutional Footer */
-        footer {
-            background-color: var(--footer-bg);
-            padding: 35px 10%;
-            border-top: 1px solid var(--border-color);
-            font-size: 12.5px;
-            color: var(--text-muted);
-        }
-        
-        .footer-top {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding-bottom: 22px;
-            border-bottom: 1px solid #cdd6d0;
-            margin-bottom: 20px;
-        }
-        
-        .footer-top img {
-            height: 38px;
-            filter: brightness(0);
-        }
-        
-        .footer-links {
-            display: flex;
-            gap: 22px;
-        }
-        
-        .footer-links a {
-            color: var(--efprp-green);
-            text-decoration: none;
-            font-weight: 500;
-        }
-        
-        .footer-legal {
-            text-align: center;
-            line-height: 1.6;
-        }
-        
-        .footer-legal a {
-            color: var(--efprp-green);
-        }
-        
-        @media (max-width: 768px) {
-            /* Header adjustments */
-            header { justify-content: center; padding: 16px 20px; }
-            .header-buttons { width: 100%; justify-content: center; flex-wrap: wrap; }
-            .brand-container { margin-bottom: 10px; }
-            
-            /* Main content padding and typography */
-            main { padding: 30px 20px; }
-            h1 { font-size: 24px; }
-            .workstation { padding: 25px 15px; }
-            
-            /* Digital ID Card stacking */
-            .digital-id { flex-direction: column; text-align: center; }
-            .id-photo { margin-right: 0; margin-bottom: 15px; }
-            
-            /* Footer stacking */
-            footer { padding: 30px 20px; }
-            .footer-top { flex-direction: column; gap: 20px; }
-            .footer-links { flex-wrap: wrap; justify-content: center; gap: 15px; }
-        }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Verify an EFPRP ID | TrueID</title>
+  <meta name="description" content="Check that someone really is a Pro-Bono Operative (PBO) or volunteer of the EFPRP, to prevent fraud, identity theft and impersonation.">
+  <link rel="icon" href="FAVICON_EFPRP.png">
+  <script src="efprp-theme.js"></script>
+  <link rel="stylesheet" href="efprp-design.css">
+  <link rel="stylesheet" href="efprp-public.css">
+  <style>
+    .row { display: flex; gap: 10px; }
+    .photo-btn { position: relative; }
+    .photo-btn input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+    .photo-btn:has(:focus-visible) { outline: 3px solid var(--ef-mark); outline-offset: 2px; }
+    .photo-btn:hover { background: var(--ef-accent-soft); }
+    .ef-form .ef-help { margin-top: -8px; }
+    .has-result #idForm .ef-help { display: none; }
+    .has-result:has(.good) #help { display: none; }
+    #facts { grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); }
+    #photo { flex: none; width: 96px; height: 120px; border-radius: var(--ef-radius-control); object-fit: cover; background: var(--ef-line); }
+    #help { margin-top: 8px; }
+  </style>
 </head>
-<body>
+<body class="ef-body ef-public">
 
-    <header>
-        <div class="brand-container">
-            <img src="logo.png" alt="EFPRP Logo">
-            <span class="portal-title">EFPRP TrueID Verification</span>
+<header class="ef-top">
+  <a href="https://www.efprp.org/" aria-label="EFPRP website">
+    <img class="ef-logo ef-light-only" src="media/efprp-logo-black.webp" width="900" height="259" alt="EFPRP">
+    <img class="ef-logo ef-dark-only" src="media/efprp-logo-white.webp" width="660" height="200" alt="EFPRP">
+  </a>
+  <button type="button" class="ef-btn ef-btn-icon" data-theme-toggle aria-label="Change theme"></button>
+</header>
+
+<main>
+  <div class="ef-content">
+    <div class="ef-lead">
+      <h1>Verify an EFPRP ID</h1>
+      <p>Check that someone really is a Pro-Bono Operative (PBO) or volunteer of the EFPRP. The number is under the barcode, on the back of the ID.</p>
+    </div>
+    <div class="ef-card">
+      <form class="ef-form" id="idForm">
+        <div class="ef-field"><label for="idInput">ID number</label>
+          <div class="row"><input type="text" id="idInput" class="ef-input" inputmode="numeric" maxlength="30" autocomplete="off" required><button type="submit" class="ef-btn ef-btn-primary" id="verifyBtn">Verify</button></div></div>
+        <label class="ef-btn photo-btn"><input type="file" id="photoInput" accept="image/*" capture="environment"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2" /> <path d="M17 3h2a2 2 0 0 1 2 2v2" /> <path d="M21 17v2a2 2 0 0 1-2 2h-2" /> <path d="M7 21H5a2 2 0 0 1-2-2v-2" /> <path d="M8 7v10" /> <path d="M12 7v10" /> <path d="M17 7v10" /></svg><span id="photoText">Read the barcode from a photo</span></label>
+        <span class="ef-help">The photo is read on your device and is never sent.</span>
+      </form>
+      <div class="ef-result" id="result" role="status" hidden>
+        <img id="photo" width="96" height="120" alt="" referrerpolicy="no-referrer" hidden>
+        <div>
+          <h2 id="resultTitle"></h2>
+          <p id="resultText"></p>
+          <dl class="ef-facts" id="facts"></dl>
+          <p id="reportLine" hidden><a href="https://report.isia.efprp.org/" target="_blank" rel="noopener">Report this ID</a></p>
         </div>
-        <div class="header-buttons">
-            <a href="https://support.efprp.org" class="btn-header" target="_blank">Contact Support</a>
-            <a href="https://report.isia.efprp.org/" class="btn-header" target="_blank">Submit a Report</a>
-        </div>
-    </header>
+      </div>
+    </div>
+    <details id="help"><summary>What if the ID does not exist?</summary>
+      <p>Check the number for typing errors. If it still does not exist, <a href="https://report.isia.efprp.org/" target="_blank" rel="noopener">send a report</a> with the number, the place and any evidence, such as a photo or a recording. The Internal Support &amp; Internal Affairs Department (IS&amp;IA) investigates in confidence, with law enforcement if needed.</p>
+    </details>
+  </div>
+  <figure class="ef-photo"><img src="media/bryggen.webp" alt="Bryggen Wharf, Bergen, Norway"><figcaption>Bryggen Wharf, Bergen, Norway</figcaption></figure>
+</main>
 
-    <main>
-        <h1>TrueID Authentication</h1>
-        <p class="subtitle">
-            Instantly verify the credentials of an EFPRP Pro-Bono Operative (PBO) to authenticate volunteers and prevent fraud, identity theft, or impersonation.
-        </p>
+<footer class="ef-foot">
+  <p>European Fire Prevention &amp; Rural Preservation Organization (EFPRP), 1 Impasse Andre Marfaing, 31400 Toulouse, France. Non-profit organization registered in France: <span>RNA W313039674</span>, <span>SIREN 934482746</span>, <span>SIRET 93448274600013</span>, <span>D-U-N-S 283168186</span>, <span>EU Transparency Register 9015672101914-95</span>. Official websites end in <strong>.efprp.org</strong> and official emails in <strong>@efprp.org</strong>.</p>
+  <p>This page does not use cookies and does not measure your visit. The support chat is provided by Help Scout, which may use cookies. It loads only if you open it. <button type="button" class="ef-link" id="chatBtn">Open the support chat</button></p>
+  <p class="ef-foot-links"><a href="https://www.efprp.org/privacy-policy">Privacy policy</a><a href="https://www.efprp.org/terms-of-use">Terms of use</a><a href="https://www.efprp.org/copyright">Copyright</a><a href="https://www.efprp.org/trademark-policy">Trademark policy</a><a href="https://support.efprp.org/">How to avoid scams and fraud</a><a href="mailto:copyright@efprp.org">Report a copyright infringement</a><a href="mailto:abuse@efprp.org">Report abuse</a></p>
+</footer>
 
-        <div class="info-section">
-            <details>
-                <summary>What is the EFPRP TrueID Verification?</summary>
-                <div class="details-content">
-                    <p>This ID Verification flow is used to verify the ID of an EFPRP PBO. We implemented this service to allow everyone to authenticate our volunteers or PBOs to prevent fraud, identity theft or impersonation.</p>
-                    <p>The use of this service is free and open-source. To verify an ID, simply input or scan the ID number (present on the barcode) behind the EFPRP ID. If the output shows a PBO, the ID is verified, else, there is no PBO or volunteer associated with the ID number or ID itself.</p>
-                    <p>This website is owned, maintained and updated by the <em>European Fire Prevention & Rural Preservation Organization (EFPRP)</em> (<a href="https://www.efprp.org" target="_blank">www.efprp.org</a>).</p>
-                </div>
-            </details>
-            <details>
-                <summary>The ID doesn't exist. What do I do?</summary>
-                <div class="details-content">
-                    <p>If, after you checked multiple times for errors or typos, the ID you tried to verify doesn't exist, please submit a report detailing the ID you tried to verify, any evidence (photo, audio, video) from the individual that was carrying the EFPRP Identification, and the location of the incident.</p>
-                    <p>Our Internal Affairs Division will investigate this matter and coordinate with local law enforcement to clarify the situation. All IS&amp;IA contact remains confidential.</p>
-                </div>
-            </details>
-        </div>
+<script>
+  const $ = (id) => document.getElementById(id);
 
-        <div class="workstation">
-            <input type="file" id="camera-input" accept="image/jpeg, image/png, image/webp" capture="environment" style="display: none;">
-            <div id="hidden-reader" style="display: none;"></div>
+  function showResult(kind, title, text, { facts = [], photo = "", canReport = false } = {}) {
+    $("result").className = `ef-result ${kind}`;
+    $("resultTitle").textContent = title;
+    $("resultText").textContent = text;
+    $("facts").replaceChildren(...facts.map(([name, value]) => {
+      const row = document.createElement("div");
+      row.append(Object.assign(document.createElement("dt"), { textContent: name }), Object.assign(document.createElement("dd"), { textContent: value }));
+      return row;
+    }));
+    $("photo").hidden = !photo;
+    $("photo").alt = photo ? "Photo registered with this ID" : "";
+    if (photo) $("photo").src = photo; else $("photo").removeAttribute("src");
+    $("reportLine").hidden = !canReport;
+    $("result").hidden = false;
+    document.body.classList.add("has-result");
+  }
+  $("photo").onerror = () => { $("photo").hidden = true; };
 
-            <div class="drop-area" onclick="document.getElementById('camera-input').click()">
-                <p id="dropText"><strong>Click to Capture ID Photo</strong> or select an image file</p>
-            </div>
+  async function verify(number) {
+    $("verifyBtn").disabled = true;
+    showResult("", "Checking the ID…", "");
+    try {
+      const response = await fetch(`https://api.efprp.org/api/pbo/verify/${number}`);
+      if (response.status === 429) return showResult("", "Too many checks", "Please wait an hour and try again.");
+      if (response.status === 403) return showResult("", "Not available here", "This service is not available in your country.");
+      const result = await response.json();
+      if (response.status === 404) return showResult("bad", "This ID does not exist", "No PBO or volunteer has this number. Check it for typing errors and try again.", { canReport: true });
+      if (!response.ok || !result.found) throw new Error(`Error ${response.status}`);
+      const person = result.data;
+      if (person.status !== "ACTIVE") return showResult("bad", "This ID is no longer valid", "Its holder no longer represents the EFPRP. If someone showed it to you, please report it.", { facts: [["ID number", person.id]], canReport: true });
+      showResult("good", "This ID is valid", "Compare these details with the ID and with the person in front of you.", {
+        photo: person.photo,
+        facts: [["Name", `${person.name} ${person.surname}`], ["ID number", person.id], ["Location", person.location], ["EIRT", person.eirt ? "Authorised" : "Not authorised"], ["AWID", person.awid ? "Active" : "Inactive"]]
+      });
+    } catch (error) {
+      console.error("Verification:", error);
+      showResult("", "The check could not be completed", "This says nothing about the ID. Please check your connection and try again.");
+    } finally {
+      $("verifyBtn").disabled = false;
+    }
+  }
 
-            <div class="divider">OR MANUAL ENTRY</div>
+  $("idForm").onsubmit = (event) => {
+    event.preventDefault();
+    const number = $("idInput").value.replace(/[\s.-]/g, "");
+    if (!/^\d+$/.test(number)) return showResult("", "This is not an ID number", "An EFPRP ID number has digits only.");
+    verify(number);
+  };
 
-            <input type="text" id="inputId" placeholder="Enter EFPRP ID Number" autocomplete="off">
-            <button class="btn-submit" onclick="verifyId()">Verify Identity</button>
-            
-            <div id="system-message" class="system-msg"></div>
+  // === BARCODE: read on this device, with a library that loads only when needed ===
+  let library;
+  const loadLibrary = () => (library ??= new Promise((resolve, reject) => {
+    const script = Object.assign(document.createElement("script"), { src: "barcode/zxing-reader.js", onload: resolve });
+    script.onerror = () => { library = null; script.remove(); reject(new Error("The barcode reader could not be loaded")); };
+    document.head.append(script);
+  }).then(() => ZXingWASM.prepareZXingModule({ overrides: { locateFile: () => "barcode/zxing_reader.wasm" } })));
 
-            <div id="result-panel">
-                <div id="digital-id" class="digital-id">
-                    <img id="employeePhoto" class="id-photo" src="" alt="Photo">
-                    <div class="id-data">
-                        <p>NAME<br><strong id="employeeName"></strong></p>
-                        <p>SURNAME<br><strong id="employeeSurname"></strong></p>
-                        <p>EFPRP ID<br><strong id="employeeId"></strong></p>
-                        <p>LOCATION<br><strong id="employeeLocation"></strong></p>
-                        <div id="employeeStatus" class="status-pill"></div>
-                    </div>
-                </div>
+  async function readNumber(file) {
+    await loadLibrary();
+    const image = await createImageBitmap(file);
+    const scale = Math.min(1, 2400 / Math.max(image.width, image.height));
+    const canvas = Object.assign(document.createElement("canvas"), { width: Math.round(image.width * scale), height: Math.round(image.height * scale) });
+    const context = canvas.getContext("2d");
+    context.drawImage(image, 0, 0, canvas.width, canvas.height);
+    const codes = await ZXingWASM.readBarcodes(context.getImageData(0, 0, canvas.width, canvas.height), { tryHarder: true });
+    return codes.map((code) => code.text.match(/^\s*(\d+)/)?.[1]).find(Boolean);
+  }
 
-                <div id="clearance-container" class="clearance-grid" style="display:none;">
-                    <div class="clearance-box">
-                        <span class="clearance-label">EIRT Auth</span>
-                        <span id="eirtStatus" class="clearance-value"></span>
-                    </div>
-                    <div class="clearance-box">
-                        <span class="clearance-label">AWID Status</span>
-                        <span id="awidStatus" class="clearance-value"></span>
-                    </div>
-                </div>
-            </div>
-        </div>
+  $("photoInput").onchange = async (event) => {
+    const file = event.target.files[0];
+    event.target.value = "";
+    if (!file) return;
+    $("photoText").textContent = "Reading the photo…";
+    $("photoInput").disabled = true;
+    let number;
+    try {
+      number = await readNumber(file);
+    } catch (error) {
+      console.error("Barcode:", error);
+    }
+    $("photoText").textContent = "Read the barcode from a photo";
+    $("photoInput").disabled = false;
+    if (!number) return showResult("", "The barcode could not be read", "Take a sharp photo of the back of the ID, in good light, or type the number.");
+    $("idInput").value = number;
+    verify(number);
+  };
 
-    </main>
-
-    <footer>
-        <div class="footer-top">
-            <img src="logo.png" alt="EFPRP Logo">
-            <div class="footer-links">
-                <a href="https://www.efprp.org/privacy-policy/">Privacy Policy</a>
-                <a href="https://www.efprp.org/copyright">Copyright</a>
-                <a href="https://www.efprp.org/trademark-policy">Trademark Policy</a>
-                <a href="mailto:copyright@efprp.org">Copyright infringement</a>
-                <a href="mailto:abuse@efprp.org">Abuse reporting</a>
-            </div>
-        </div>
-        <div class="footer-legal">
-            European Fire Prevention &amp; Rural Preservation Organization (EFPRP), 1 Impasse Andre Marfaing, 31400, Toulouse, France - A non-profit organization registered in France under the RNA number W313039674 and the international D-U-N-S number 283168186. Locally registered in France (Europe) under the SIREN 934482746 and SIRET 93448274600013. EU Transparency Registry REG Number 9015672101914-95. <em>Note: This site does not use cookies, nor stores any type of data.</em><br><br>
-        </div>
-    </footer>
-
-    <script>
-        const html5QrCode = new Html5Qrcode("hidden-reader");
-        const cameraInput = document.getElementById('camera-input');
-
-        function displayMessage(type, text) {
-            const msgDiv = document.getElementById("system-message");
-            msgDiv.className = `system-msg ${type === 'error' ? 'msg-error' : 'msg-success'}`;
-            msgDiv.textContent = text;
-            msgDiv.style.display = "block";
-        }
-
-        cameraInput.addEventListener('change', e => {
-            if (e.target.files.length === 0) return;
-            displayMessage('success', "Analyzing secure capture...");
-            const file = e.target.files[0];
-            const reader = new FileReader();
-            reader.onload = function(event) {
-                const img = new Image();
-                img.onload = function() {
-                    const canvas = document.createElement('canvas');
-                    const ctx = canvas.getContext('2d');
-                    const MAX_DIMENSION = 1200;
-                    let width = img.width; 
-                    let height = img.height;
-                    if (width > height) { 
-                        if (width > MAX_DIMENSION) { height *= MAX_DIMENSION / width; width = MAX_DIMENSION; } 
-                    } else { 
-                        if (height > MAX_DIMENSION) { width *= MAX_DIMENSION / height; height = MAX_DIMENSION; } 
-                    }
-                    canvas.width = width; 
-                    canvas.height = height;
-                    ctx.drawImage(img, 0, 0, width, height);
-                    canvas.toBlob(blob => {
-                        html5QrCode.scanFile(new File([blob], "opt.jpg", { type: "image/jpeg" }), true)
-                            .then(text => { document.getElementById("inputId").value = text; verifyId(); })
-                            .catch(() => displayMessage('error', "Barcode not recognized. Ensure clear lighting."));
-                    }, 'image/jpeg', 0.9);
-                };
-                img.src = event.target.result;
-            };
-            reader.readAsDataURL(file);
-        });
-
-        async function verifyId() {
-            const val = document.getElementById("inputId").value.trim();
-            const panel = document.getElementById("result-panel");
-            const digitalId = document.getElementById("digital-id");
-            const clearance = document.getElementById("clearance-container");
-            const statusSpan = document.getElementById("employeeStatus");
-            const eirtSpan = document.getElementById("eirtStatus");
-            const awidSpan = document.getElementById("awidStatus");
-            const submitBtn = document.querySelector(".btn-submit");
-
-            if (!val) {
-                displayMessage('error', "Please enter an ID number.");
-                return;
-            }
-
-            submitBtn.disabled = true;
-            submitBtn.textContent = "Verifying...";
-
-            try {
-                const response = await fetch(`https://api.efprp.org/api/pbo/verify/${encodeURIComponent(val)}`);
-                const result = await response.json();
-
-                if (response.status === 429) {
-                    panel.style.display = "none";
-                    displayMessage('error', "Rate limit reached: Maximum 5 checks per 10 minutes. Please wait.");
-                    return;
-                }
-
-                if (response.status === 403) {
-                    panel.style.display = "none";
-                    displayMessage('error', "Access restricted from this geographic region.");
-                    return;
-                }
-
-                if (response.ok && result.found) {
-                    const emp = result.data;
-                    document.getElementById("employeeName").textContent = emp.name;
-                    document.getElementById("employeeSurname").textContent = emp.surname;
-                    document.getElementById("employeeId").textContent = emp.id;
-                    document.getElementById("employeeLocation").textContent = emp.location;
-                    document.getElementById("employeePhoto").src = emp.photo;
-                    statusSpan.textContent = emp.status;
-
-                    eirtSpan.textContent = emp.eirt ? "AUTHORIZED" : "UNAUTHORIZED";
-                    eirtSpan.style.color = emp.eirt ? "var(--efprp-green)" : "var(--efprp-red)";
-
-                    awidSpan.textContent = emp.awid ? "ACTIVE" : "INACTIVE";
-                    awidSpan.style.color = emp.awid ? "var(--efprp-green)" : "var(--efprp-red)";
-
-                    panel.style.display = "block";
-
-                    if (emp.status === "ACTIVE") {
-                        statusSpan.className = "status-pill status-active";
-                        digitalId.classList.remove("terminated-bg");
-                        clearance.style.display = "grid";
-                        displayMessage('success', "Identity Confirmed. ID verified.");
-                    } else {
-                        statusSpan.className = "status-pill status-terminated";
-                        digitalId.classList.add("terminated-bg");
-                        clearance.style.display = "none";
-                        displayMessage('error', "Terminated. ID is not valid.");
-                    }
-                } else {
-                    panel.style.display = "none";
-                    displayMessage('error', "ID not found. Check and try again or contact us.");
-                }
-            } catch {
-                panel.style.display = "none";
-                displayMessage('error', "Verification service unreachable. Please retry shortly.");
-            } finally {
-                submitBtn.disabled = false;
-                submitBtn.textContent = "Verify Identity";
-            }
-        }
-    </script>
-    <script type="text/javascript">!function(e,t,n){function a(){var e=t.getElementsByTagName("script")[0],n=t.createElement("script");n.type="text/javascript",n.async=!0,n.src="https://beacon-v2.helpscout.net",e.parentNode.insertBefore(n,e)}if(e.Beacon=n=function(t,n,a){e.Beacon.readyQueue.push({method:t,options:n,data:a})},n.readyQueue=[],"complete"===t.readyState)return a();e.attachEvent?e.attachEvent("onload",a):e.addEventListener("load",a,!1)}(window,document,window.Beacon||function(){});</script> <script type="text/javascript">window.Beacon('init', '6191ffe5-3866-4df3-804f-62159e044960')</script>
+  // === SUPPORT CHAT: loaded only on request ===
+  $("chatBtn").onclick = () => {
+    if (!window.Beacon) {
+      window.Beacon = (method, options, data) => window.Beacon.readyQueue.push({ method, options, data });
+      window.Beacon.readyQueue = [];
+      document.head.append(Object.assign(document.createElement("script"), { src: "https://beacon-v2.helpscout.net", async: true }));
+      window.Beacon("init", "6191ffe5-3866-4df3-804f-62159e044960");
+    }
+    window.Beacon("open");
+  };
+</script>
 </body>
 </html>
